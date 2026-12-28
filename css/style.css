@@ -225,6 +225,7 @@ figcaption { margin-top: .5rem; font-size: .875rem; color: var(--muted); }
 
 /* 結果 */
 .score { font: 700 5rem/1.2 var(--textbook); font-variant-numeric: tabular-nums; }
+#result-detail { white-space: pre-line; }
 .score.passed { color: var(--red); }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.5rem 0 2.5rem; }
 table { width: 100%; margin-top: .5rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -247,6 +248,43 @@ th:first-child, td:first-child { text-align: left; }
 }
 @media (max-height: 32rem) and (orientation: landscape) {
   .modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* スマホの隠し問題の結果：正誤を中央に、ボタンは右手の親指が届く高さに置く。
+   下端を空けるのは、親指で押しやすくし、「答える」の2度押しで次へ進むのを防ぐため。 */
+@media (max-width: 43.99rem), (max-height: 32rem) {
+  [data-screen="secret-result"] { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+  [data-screen="secret-result"] #bar { justify-content: center; min-height: 3rem; }
+  [data-screen="secret-result"] #bar a { display: none; }
+  [data-screen="secret-result"] main { flex: 1; width: 100%; min-height: 0; }
+  [data-screen="secret-result"] #result {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+    padding: 1rem 0 6rem;
+    text-align: center;
+  }
+  [data-screen="secret-result"] #result-title { margin-top: auto; font-size: 3.5rem; line-height: 1.2; }
+  [data-outcome="ok"][data-screen="secret-result"] #result-title { color: var(--red); }
+  [data-outcome="ng"][data-screen="secret-result"] #result-title { color: var(--blue); }
+  [data-screen="secret-result"] #result-detail {
+    margin-bottom: auto;
+    font: 1.5rem/1.6 var(--textbook);
+  }
+  /* HTML の順は「もう一問」「トップへ戻る」。右手側に「もう一問」が来るよう左右を入れ替える */
+  [data-screen="secret-result"] .actions {
+    flex-flow: row-reverse nowrap;
+    margin: 1rem 0 0;
+  }
+  [data-screen="secret-result"] .actions > * { flex: 1; min-height: 4rem; padding: 0 .5rem; font-size: 1.125rem; }
+}
+@media (max-height: 32rem) and (orientation: landscape) {
+  [data-screen="secret-result"] #result { max-width: none; padding: .25rem 0 6rem; }
+  [data-screen="secret-result"] #result-title { font-size: 2.25rem; }
+  [data-screen="secret-result"] #result-detail { font-size: 1.125rem; line-height: 1.4; }
+  [data-screen="secret-result"] .actions { margin-top: .25rem; }
+  [data-screen="secret-result"] .actions > * { min-height: 3.5rem; }
 }
 
 /* スマホの範囲選び：10個すべてをスクロールなしの1画面に収める */

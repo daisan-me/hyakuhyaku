@@ -285,10 +285,13 @@
     const isCorrect = given === a * b;
     showResult({
       title: isCorrect ? '正解' : '不正解',
-      detail: `${a} × ${b} = ${a * b}${isCorrect ? '' : `（あなたの答え ${given}）`}`,
+      detail: `${a} × ${b} = ${a * b}${isCorrect ? '' : `\nあなたの答え ${given}`}`,
       other: { text: 'トップへ戻る', href: '#/' },
-      again: 'もう1問',
+      again: 'もう一問',
     });
+    // スマホ用の配置（style.css）を当てるための印
+    document.body.dataset.screen = 'secret-result';
+    document.body.dataset.outcome = isCorrect ? 'ok' : 'ng';
   }
 
   $('again').addEventListener('click', () => startPlay(session));
