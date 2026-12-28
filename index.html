@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>百百</title>
+<meta name="description" content="九九から100×100まで、掛け算を順番に練習し、ランダムな試験で確かめるサイト。">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%2317332f'/%3E%3Cpath d='M9 9l14 14M23 9L9 23' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/quiz.js" defer></script>
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<header id="bar" hidden>
+  <a href="#/">トップへ戻る</a>
+  <span id="where"></span>
+</header>
+
+<main>
+  <section id="top" class="screen">
+    <h1 class="title" aria-label="百百"><span>百</span><span>百</span></h1>
+    <p class="lead">九九の先、100×100までの掛け算。</p>
+    <nav class="modes" aria-label="プレイ内容">
+      <a href="#/practice"><strong>練習</strong><span>好きな段から順番に。正解するまで同じ問題を解きます。</span></a>
+      <a href="#/test"><strong>試験</strong><span>ランダムに出題。全問正解で合格です。</span></a>
+    </nav>
+  </section>
+
+  <section id="range" class="screen" hidden>
+    <h1 id="range-title" tabindex="-1"></h1>
+    <nav id="tiles" class="tiles" aria-label="範囲"></nav>
+  </section>
+
+  <section id="row" class="screen narrow" hidden>
+    <h1>何の段から始めますか</h1>
+    <form id="row-form" class="entry" novalidate>
+      <label for="row-input" id="row-label"></label>
+      <div class="field">
+        <input id="row-input" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="go" aria-describedby="row-error">
+        <button type="submit">始める</button>
+      </div>
+      <p id="row-error" class="feedback" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="play" class="screen play" hidden>
+    <form id="answer-form" class="entry" novalidate>
+      <p id="progress" class="progress"></p>
+      <label for="answer" id="question" class="question"></label>
+      <div class="field">
+        <input id="answer" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="go">
+        <button type="submit">答える</button>
+      </div>
+      <p id="feedback" class="feedback" role="status"></p>
+    </form>
+    <figure id="board-figure">
+      <div id="board" class="board"><i></i></div>
+      <figcaption id="board-caption"></figcaption>
+    </figure>
+    <div id="marks" class="marks" aria-hidden="true"></div>
+  </section>
+
+  <section id="result" class="screen narrow" hidden>
+    <h1 id="result-title" tabindex="-1"></h1>
+    <p id="result-score" class="score"></p>
+    <p id="result-detail"></p>
+    <div class="actions">
+      <button id="again" type="button">もう一度</button>
+      <a id="other" class="button quiet"></a>
+    </div>
+    <div id="misses">
+      <h2>間違えた問題</h2>
+      <table>
+        <thead><tr><th scope="col">問題</th><th scope="col">正しい答え</th><th scope="col">あなたの答え</th></tr></thead>
+        <tbody id="miss-rows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<noscript><p>このサイトを使うには JavaScript を有効にしてください。</p></noscript>
+</body>
+</html>

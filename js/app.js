@@ -1,0 +1,237 @@
+// 画面の切り替えと入力の処理。
+(() => {
+  'use strict';
+
+  const {
+    SIZES, labelOf, parseAnswer, nextQuestion, sampleQuestions, grade, parseRoute,
+  } = globalThis.Hyakuhyaku;
+
+  const MODE_NAMES = { practice: '練習', test: '試験' };
+  const $ = (id) => document.getElementById(id);
+  const screens = document.querySelectorAll('.screen');
+  const answerInput = $('answer');
+  const rowInput = $('row-input');
+
+  let session = null; // プレイ中の状態
+  let rowSize = 0; // 段の入力画面で選択中の範囲
+
+  function show(id, where = '') {
+    for (const screen of screens) screen.hidden = screen.id !== id;
+    $('bar').hidden = id === 'top';
+    $('where').textContent = where;
+    document.title = where ? `${where} | 百百` : '百百';
+    window.scrollTo(0, 0);
+  }
+
+  function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  // ---- 範囲選び ----
+
+  function showRange(mode) {
+    show('range', MODE_NAMES[mode]);
+    $('range-title').textContent = `${MODE_NAMES[mode]}する範囲を選んでください`;
+    $('tiles').replaceChildren(...SIZES.map((size) => {
+      const link = element('a');
+      link.href = `#/${mode}/${size}`;
+      const board = element('div', undefined, 'board');
+      board.append(element('i'));
+      board.style.setProperty('--w', size / 100);
+      board.style.setProperty('--h', size / 100);
+      link.append(
+        board,
+        element('b', labelOf(size)),
+        element('small', mode === 'test' ? `${size}×${size}まで・${size}問` : `${size}×${size}まで`),
+      );
+      return link;
+    }));
+    $('range-title').focus();
+  }
+
+  // ---- 段の入力 ----
+
+  function showRow(size) {
+    rowSize = size;
+    show('row', `${labelOf(size)}の練習`);
+    $('row-label').textContent = `1〜${size}の数字を入力`;
+    $('row-error').textContent = '';
+    rowInput.value = '1';
+    rowInput.focus();
+    rowInput.select();
+  }
+
+  $('row-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const row = parseAnswer(rowInput.value);
+    if (row === null || row < 1 || row > rowSize) {
+      $('row-error').textContent = `1〜${rowSize}の数字を入力してください。`;
+      rowInput.focus();
+      rowInput.select();
+      return;
+    }
+    location.hash = `#/practice/${rowSize}/${row}`;
+  });
+
+  // ---- プレイ ----
+
+  function startPlay({ mode, size, row }) {
+    const isTest = mode === 'test';
+    session = isTest
+      ? { mode, size, questions: sampleQuestions(size), answers: [] }
+      : { mode, size, row, question: { a: row, b: 1 } };
+
+    show('play', `${labelOf(size)}の${MODE_NAMES[mode]}`);
+    $('board-figure').hidden = isTest;
+    $('marks').hidden = !isTest;
+    $('feedback').textContent = '';
+    if (isTest) {
+      $('marks').style.setProperty('--cols', size === 9 ? 9 : 10);
+      $('marks').replaceChildren(...session.questions.map(() => element('i')));
+    } else {
+      // 30以上はマスが細かすぎるので10マスごとに線を引く
+      $('board').style.setProperty('--cell', `${(size <= 20 ? 1 : 10) * 100 / size}%`);
+    }
+    showQuestion();
+  }
+
+  function currentQuestion() {
+    return session.mode === 'test' ? session.questions[session.answers.length] : session.question;
+  }
+
+  function showQuestion() {
+    const { a, b } = currentQuestion();
+    $('question').textContent = `${a} × ${b}`;
+    if (session.mode === 'test') {
+      const index = session.answers.length;
+      $('progress').textContent = `${index + 1}問目 / 全${session.size}問`;
+      $('marks').children[index].className = 'now';
+    } else {
+      $('progress').textContent = `${a}の段 ${b} / ${session.size}`;
+      $('board').style.setProperty('--w', b / session.size);
+      $('board').style.setProperty('--h', a / session.size);
+      $('board-caption').textContent = `色のついた広さが ${a} × ${b}`;
+    }
+    clearAnswer();
+  }
+
+  function clearAnswer() {
+    answerInput.value = '';
+    answerInput.focus();
+  }
+
+  function showFeedback(isCorrect, detail) {
+    const message = element('span', undefined, isCorrect ? 'ok' : 'ng');
+    message.append(element('b', isCorrect ? '正解' : '不正解'), detail);
+    $('feedback').replaceChildren(message);
+  }
+
+  $('answer-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const given = parseAnswer(answerInput.value);
+    if (given === null) {
+      // 打ち間違いを不正解として数えない
+      $('feedback').textContent = '答えを数字で入力してください。';
+      answerInput.focus();
+      answerInput.select();
+      return;
+    }
+    if (session.mode === 'test') answerTest(given);
+    else answerPractice(given);
+  });
+
+  function answerPractice(given) {
+    const { a, b } = session.question;
+    if (given !== a * b) {
+      showFeedback(false, `${a} × ${b} は ${given} ではありません。`);
+      clearAnswer();
+      return;
+    }
+    showFeedback(true, `${a} × ${b} = ${given}`);
+    session.question = nextQuestion(session.size, session.question);
+    if (session.question) showQuestion();
+    else showPracticeResult();
+  }
+
+  function answerTest(given) {
+    const { a, b } = currentQuestion();
+    const isCorrect = given === a * b;
+    $('marks').children[session.answers.length].className = isCorrect ? 'ok' : 'ng';
+    session.answers.push(given);
+    showFeedback(isCorrect, isCorrect
+      ? `${a} × ${b} = ${given}`
+      : `${a} × ${b} = ${a * b}（あなたの答え ${given}）`);
+    if (session.answers.length < session.size) showQuestion();
+    else showTestResult();
+  }
+
+  // 答えるボタンを押してもスマホのキーボードが閉じないよう、入力欄からフォーカスを移さない
+  $('answer-form').querySelector('button').addEventListener('mousedown', (event) => {
+    event.preventDefault();
+  });
+
+  // ---- 結果 ----
+
+  function showResult({ title, score = '', passed = false, detail, other, misses = [] }) {
+    show('result', `${labelOf(session.size)}の${MODE_NAMES[session.mode]}`);
+    $('result-title').textContent = title;
+    $('result-score').hidden = !score;
+    $('result-score').textContent = score;
+    $('result-score').classList.toggle('passed', passed);
+    $('result-detail').textContent = detail;
+    $('other').textContent = other.text;
+    $('other').href = other.href;
+    $('misses').hidden = misses.length === 0;
+    $('miss-rows').replaceChildren(...misses.map((cells) => {
+      const row = element('tr');
+      row.append(...cells.map((cell) => element('td', cell)));
+      return row;
+    }));
+    $('result-title').focus();
+  }
+
+  function showPracticeResult() {
+    const { size, row } = session;
+    showResult({
+      title: '練習が終わりました',
+      detail: `${row}の段から${size}の段まで、すべて正解しました。`,
+      other: { text: `${labelOf(size)}の試験を受ける`, href: `#/test/${size}` },
+    });
+  }
+
+  function showTestResult() {
+    const { size, questions, answers } = session;
+    const misses = questions
+      .map(({ a, b }, i) => [`${a} × ${b}`, a * b, answers[i]])
+      .filter(([, expected, given]) => expected !== given);
+    const correct = size - misses.length;
+    const { percent, passed } = grade(correct, size);
+    showResult({
+      title: passed ? '合格' : '不合格',
+      score: `${percent}%`,
+      passed,
+      detail: `${size}問中${correct}問正解。${passed ? '' : '100%で合格です。'}`,
+      other: { text: `${labelOf(size)}を練習する`, href: `#/practice/${size}` },
+      misses,
+    });
+  }
+
+  $('again').addEventListener('click', () => startPlay(session));
+
+  // ---- 画面遷移 ----
+
+  function route() {
+    const target = parseRoute(location.hash);
+    if (!target) location.replace('#/');
+    else if (target.screen === 'range') showRange(target.mode);
+    else if (target.screen === 'row') showRow(target.size);
+    else if (target.screen === 'play') startPlay(target);
+    else show('top');
+  }
+
+  window.addEventListener('hashchange', route);
+  route();
+})();
