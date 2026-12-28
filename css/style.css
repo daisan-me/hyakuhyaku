@@ -319,6 +319,7 @@ th:first-child, td:first-child { text-align: left; }
     min-height: 0;
     max-height: 40rem;
     grid-template-rows: repeat(5, minmax(0, 1fr));
+    grid-auto-flow: column; /* 左の列を上から九九〜5050、右の列を6060〜百百 */
     gap: .5rem;
     margin-top: .75rem;
   }
@@ -333,7 +334,7 @@ th:first-child, td:first-child { text-align: left; }
 }
 @media (max-height: 32rem) and (orientation: landscape) {
   #range { padding: .5rem 0; }
-  .tiles { grid-template: repeat(2, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr)); margin-top: .5rem; }
+  .tiles { grid: repeat(2, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr)); margin-top: .5rem; }
   .tiles a { flex-direction: column; align-items: start; gap: .125rem; }
   .tiles .board { width: min(100cqw, 100cqh - 3rem); }
   .tiles b { font-size: 1.25rem; }
