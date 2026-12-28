@@ -2,6 +2,8 @@
 
 九九の 100×100 版「百百」を練習できるサイト。
 
+公開先：https://daisan-me.github.io/hyakuhyaku/
+
 ## 遊び方
 
 | | 練習 | 試験 |
@@ -25,6 +27,10 @@
 - Mac：`python3 -m http.server 8000`
 - Windows：`py -m http.server 8000`
 
+## 公開
+
+GitHub Pages で `main` ブランチのルートをそのまま公開している。`main` に push すると、数分で公開中のサイトにも反映される。
+
 ## テスト
 
 `.nvmrc` のバージョンの Node.js を入れて、プロジェクトのルートで次を実行する。追加のパッケージは使わない。
@@ -39,4 +45,5 @@ node --test
 - `css/style.css`：見た目（明るい配色と暗い配色は OS の設定に従う）
 - `js/quiz.js`：出題と採点のロジック
 - `js/app.js`：画面の切り替えと入力の処理
+- `.nojekyll`：GitHub Pages に、変換せずそのまま配信させるための空ファイル
 - `tests/quiz.test.mjs`：`js/quiz.js` のテスト
