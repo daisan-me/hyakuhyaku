@@ -262,7 +262,9 @@ th:first-child, td:first-child { text-align: left; }
     flex-direction: column;
     justify-content: center;
     height: 100%;
-    padding: 1rem 0 6rem;
+    /* 下の余白はボタン（4rem）3個半分。背の低い画面では、正誤の表示が収まる範囲まで縮める */
+    padding: clamp(1rem, 100vh - 40rem, 9rem) 0 clamp(6rem, 100vh - 19rem, 14rem);
+    padding: clamp(1rem, 100dvh - 40rem, 9rem) 0 clamp(6rem, 100dvh - 19rem, 14rem);
     text-align: center;
   }
   [data-screen="secret-result"] #result-title { margin-top: auto; font-size: 3.5rem; line-height: 1.2; }
