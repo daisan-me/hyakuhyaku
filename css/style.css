@@ -241,6 +241,12 @@ th:first-child, td:first-child { text-align: left; }
   .play { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: 4rem; align-items: start; }
 }
 
+/* スマホのトップは中央寄せ */
+@media (max-width: 43.99rem), (max-height: 32rem) {
+  .title { margin-inline: auto; }
+  .lead, .creed { text-align: center; }
+}
+
 /* 高さの低い画面では、トップを文章まで1画面に収める。
    さらに低い画面（横向きなど）でも、2つのボタンまではスクロールなしで見せる */
 @media (max-height: 46rem), (max-width: 43.99rem) and (max-height: 48rem) {
