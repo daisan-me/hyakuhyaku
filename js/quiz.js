@@ -5,6 +5,12 @@
 
   const SIZES = [9, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 
+  // 隠し要素：タイトルの左右の「百」を押したときの出題範囲
+  const SECRETS = {
+    left: { min: 11, max: 25 },
+    right: { min: 25, max: 99 },
+  };
+
   function labelOf(size) {
     if (size === 9) return '九九';
     if (size === 100) return '百百';
@@ -31,6 +37,12 @@
     return Array.from(picked, (n) => ({ a: Math.floor(n / size) + 1, b: (n % size) + 1 }));
   }
 
+  // a と b をそれぞれ min〜max から選ぶ。
+  function randomQuestion({ min, max }, random = Math.random) {
+    const pick = () => min + Math.floor(random() * (max - min + 1));
+    return { a: pick(), b: pick() };
+  }
+
   // 正答率は小数第1位まで。合否は丸めた値ではなく正解数で決める。
   function grade(correct, total) {
     return {
@@ -40,12 +52,16 @@
   }
 
   // URL の # 以降を画面の指定に変換する。不正な指定は null。
-  // #/practice, #/practice/20, #/practice/20/13, #/test, #/test/20
+  // #/practice, #/practice/20, #/practice/20/13, #/test, #/test/20, #/secret/left, #/secret/right
   function parseRoute(hash) {
     const parts = hash.replace(/^#?\/?/, '').split('/');
     if (parts.length === 1 && parts[0] === '') return { screen: 'top' };
 
     const [mode, sizeText, rowText] = parts;
+    if (mode === 'secret') {
+      const isKnown = parts.length === 2 && Object.hasOwn(SECRETS, sizeText);
+      return isKnown ? { screen: 'play', mode, side: sizeText } : null;
+    }
     if (mode !== 'practice' && mode !== 'test') return null;
     if (parts.length === 1) return { screen: 'range', mode };
 
@@ -59,6 +75,6 @@
   }
 
   globalThis.Hyakuhyaku = {
-    SIZES, labelOf, parseAnswer, nextQuestion, sampleQuestions, grade, parseRoute,
+    SIZES, SECRETS, labelOf, parseAnswer, nextQuestion, sampleQuestions, randomQuestion, grade, parseRoute,
   };
 })();

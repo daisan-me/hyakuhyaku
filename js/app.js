@@ -3,7 +3,7 @@
   'use strict';
 
   const {
-    SIZES, labelOf, parseAnswer, nextQuestion, sampleQuestions, grade, parseRoute,
+    SIZES, SECRETS, labelOf, parseAnswer, nextQuestion, sampleQuestions, randomQuestion, grade, parseRoute,
   } = globalThis.Hyakuhyaku;
 
   const MODE_NAMES = { practice: '練習', test: '試験' };
@@ -128,14 +128,14 @@
 
   // ---- プレイ ----
 
-  function startPlay({ mode, size, row }) {
+  function startPlay({ mode, size, row, side }) {
     const isTest = mode === 'test';
-    session = isTest
-      ? { mode, size, questions: sampleQuestions(size), answers: [] }
-      : { mode, size, row, question: { a: row, b: 1 } };
+    if (isTest) session = { mode, size, questions: sampleQuestions(size), answers: [] };
+    else if (mode === 'secret') session = { mode, side, question: randomQuestion(SECRETS[side]) };
+    else session = { mode, size, row, question: { a: row, b: 1 } };
 
-    show('play', `${labelOf(size)}の${MODE_NAMES[mode]}`);
-    $('board-figure').hidden = isTest;
+    show('play', sessionTitle());
+    $('board-figure').hidden = mode !== 'practice';
     $('marks').hidden = !isTest;
     $('feedback').textContent = '';
     if (isTest) {
@@ -143,11 +143,15 @@
       $('marks').style.setProperty('--cols', columns);
       $('marks').style.setProperty('--rows', size / columns);
       $('marks').replaceChildren(...session.questions.map(() => element('i')));
-    } else {
+    } else if (mode === 'practice') {
       // 30以上はマスが細かすぎるので10マスごとに線を引く
       $('board').style.setProperty('--cell', `${(size <= 20 ? 1 : 10) * 100 / size}%`);
     }
     showQuestion();
+  }
+
+  function sessionTitle() {
+    return session.mode === 'secret' ? '隠し問題' : `${labelOf(session.size)}の${MODE_NAMES[session.mode]}`;
   }
 
   function currentQuestion() {
@@ -161,6 +165,9 @@
       const index = session.answers.length;
       $('progress').textContent = `${index + 1}問目 / 全${session.size}問`;
       $('marks').children[index].className = 'now';
+    } else if (session.mode === 'secret') {
+      const { min, max } = SECRETS[session.side];
+      $('progress').textContent = `${min}×${min}から${max}×${max}までの1問`;
     } else {
       $('progress').textContent = `${a}の段 ${b} / ${session.size}`;
       $('board').style.setProperty('--w', b / session.size);
@@ -192,6 +199,7 @@
       return;
     }
     if (session.mode === 'test') answerTest(given);
+    else if (session.mode === 'secret') showSecretResult(given);
     else answerPractice(given);
   });
 
@@ -227,8 +235,9 @@
 
   // ---- 結果 ----
 
-  function showResult({ title, score = '', passed = false, detail, other, misses = [] }) {
-    show('result', `${labelOf(session.size)}の${MODE_NAMES[session.mode]}`);
+  function showResult({ title, score = '', passed = false, detail, other, misses = [], again = 'もう一度' }) {
+    show('result', sessionTitle());
+    $('again').textContent = again;
     $('result-title').textContent = title;
     $('result-score').hidden = !score;
     $('result-score').textContent = score;
@@ -271,7 +280,26 @@
     });
   }
 
+  function showSecretResult(given) {
+    const { a, b } = session.question;
+    const isCorrect = given === a * b;
+    showResult({
+      title: isCorrect ? '正解' : '不正解',
+      detail: `${a} × ${b} = ${a * b}${isCorrect ? '' : `（あなたの答え ${given}）`}`,
+      other: { text: 'トップへ戻る', href: '#/' },
+      again: 'もう1問',
+    });
+  }
+
   $('again').addEventListener('click', () => startPlay(session));
+
+  // ---- 隠し要素 ----
+  // 見た目では押せるとわからないようにしておく
+
+  document.querySelector('.title').addEventListener('click', (event) => {
+    const { side } = event.target.dataset;
+    if (side) location.hash = `#/secret/${side}`;
+  });
 
   // ---- 画面遷移 ----
 

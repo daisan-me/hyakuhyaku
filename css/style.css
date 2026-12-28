@@ -83,6 +83,7 @@ main { max-width: 60rem; margin: 0 auto; padding: 0 1rem; }
     repeating-linear-gradient(90deg, var(--line) 0 5px, transparent 5px 10px) center / 100% 1px no-repeat;
 }
 .title span + span { border-left: 0; }
+.title span { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .lead { margin: 1.25rem 0 2rem; }
 
 .modes { display: grid; gap: 1rem; }

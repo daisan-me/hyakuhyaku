@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import '../js/quiz.js';
 
 const {
-  SIZES, labelOf, parseAnswer, nextQuestion, sampleQuestions, grade, parseRoute,
+  SIZES, SECRETS, labelOf, parseAnswer, nextQuestion, sampleQuestions, randomQuestion, grade, parseRoute,
 } = globalThis.Hyakuhyaku;
 
 test('範囲は九九、2020〜9090、百百の10種類', () => {
@@ -40,6 +40,14 @@ test('試験は範囲内から重複なしで size 問', () => {
   }
 });
 
+test('隠し問題は 11〜25 と 25〜99 の両端を含む範囲から出る', () => {
+  assert.deepEqual(SECRETS, { left: { min: 11, max: 25 }, right: { min: 25, max: 99 } });
+  for (const range of Object.values(SECRETS)) {
+    assert.deepEqual(randomQuestion(range, () => 0), { a: range.min, b: range.min });
+    assert.deepEqual(randomQuestion(range, () => 0.999999), { a: range.max, b: range.max });
+  }
+});
+
 test('答えは半角・全角の数字だけを受け付ける', () => {
   assert.equal(parseAnswer('91'), 91);
   assert.equal(parseAnswer(' ９１ '), 91);
@@ -62,7 +70,8 @@ test('URL から画面を決め、範囲外の指定は受け付けない', () =
   assert.deepEqual(parseRoute('#/practice/20/13'), {
     screen: 'play', mode: 'practice', size: 20, row: 13,
   });
-  for (const hash of ['#/x', '#/practice/10', '#/practice/20/0', '#/practice/20/21', '#/practice/20/a', '#/test/20/1']) {
+  assert.deepEqual(parseRoute('#/secret/left'), { screen: 'play', mode: 'secret', side: 'left' });
+  for (const hash of ['#/secret', '#/secret/up', '#/secret/left/1', '#/x', '#/practice/10', '#/practice/20/0', '#/practice/20/21', '#/practice/20/a', '#/test/20/1']) {
     assert.equal(parseRoute(hash), null, hash);
   }
 });
