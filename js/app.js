@@ -19,6 +19,7 @@
     for (const screen of screens) screen.hidden = screen.id !== id;
     const isTyping = id === 'row' || id === 'play';
     document.body.classList.toggle('typing', isTyping);
+    document.body.dataset.screen = id;
     $('keypad').hidden = !isTyping;
     if (isTyping) setKeypadTarget(id === 'row' ? rowInput : answerInput);
     $('bar').hidden = id === 'top';
@@ -92,11 +93,10 @@
       board.append(element('i'));
       board.style.setProperty('--w', size / 100);
       board.style.setProperty('--h', size / 100);
-      link.append(
-        board,
-        element('b', labelOf(size)),
-        element('small', mode === 'test' ? `${size}×${size}まで・${size}問` : `${size}×${size}まで`),
-      );
+      const text = element('div');
+      text.append(element('b', labelOf(size)), element('small', `${size}×${size}まで`));
+      if (mode === 'test') text.append(element('small', `${size}問`));
+      link.append(board, text);
       return link;
     }));
     $('range-title').focus();

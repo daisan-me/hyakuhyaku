@@ -101,7 +101,7 @@ main { max-width: 60rem; margin: 0 auto; padding: 0 1rem; }
 }
 .tiles a { display: block; text-decoration: none; }
 .tiles b { display: block; margin-top: .4rem; font: 700 1.5rem/1.3 var(--textbook); }
-.tiles small { display: block; font-size: .875rem; color: var(--muted); }
+.tiles small { display: inline-block; margin-right: .75em; font-size: .875rem; color: var(--muted); }
 
 @media (hover: hover) {
   .modes a:hover { background: var(--line); }
@@ -222,6 +222,33 @@ th:first-child, td:first-child { text-align: left; }
   .tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .screen { padding-top: 3rem; }
   .play { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: 4rem; align-items: start; }
+}
+
+/* スマホの範囲選び：10個すべてをスクロールなしの1画面に収める */
+@media (max-width: 43.99rem), (max-height: 32rem) {
+  [data-screen="range"] { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+  [data-screen="range"] main { flex: 1; width: 100%; min-height: 0; }
+  #range { display: flex; flex-direction: column; height: 100%; padding: 1rem 0; }
+  #range h1 { font-size: min(1.375rem, 5.5vw); }
+  .tiles {
+    flex: 1;
+    min-height: 0;
+    max-height: 40rem;
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+    gap: .75rem 1rem;
+    margin-top: .75rem;
+  }
+  .tiles a { display: flex; align-items: center; gap: .5rem; container-type: size; }
+  .tiles .board { flex: none; width: min(100cqh, 36cqw); }
+  .tiles b { margin-top: 0; line-height: 1.2; }
+  .tiles small { display: block; margin-right: 0; font-size: min(.8125rem, 3.5vw); line-height: 1.4; white-space: nowrap; }
+}
+@media (max-height: 32rem) and (orientation: landscape) {
+  #range { padding: .5rem 0; }
+  .tiles { grid-template: repeat(2, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr)); margin-top: .5rem; }
+  .tiles a { flex-direction: column; align-items: start; gap: .125rem; }
+  .tiles .board { width: min(100cqw, 100cqh - 4.25rem); }
+  .tiles b { font-size: 1.25rem; }
 }
 
 /* タッチ端末：文字キーボードの代わりに画面内の数字キーで入力する。
