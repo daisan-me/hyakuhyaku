@@ -68,7 +68,7 @@ main { max-width: 60rem; margin: 0 auto; padding: 0 1rem; }
 .narrow { max-width: 30rem; margin: 0 auto; }
 
 /* トップ：漢字練習帳のマス */
-#top { max-width: 36rem; margin: 0 auto; padding-top: clamp(2rem, 10vh, 6rem); }
+#top { max-width: 36rem; margin: 0 auto; padding-block: clamp(2rem, 10vh, 6rem) 1.25rem; }
 .title { display: flex; width: min(100%, 19rem); }
 .title span {
   flex: 1;
@@ -99,6 +99,8 @@ main { max-width: 60rem; margin: 0 auto; padding: 0 1rem; }
 }
 .modes strong { font: 700 2rem/1.2 var(--textbook); }
 .modes span { color: var(--muted); }
+
+.creed { margin-top: 2rem; font: min(1.0625rem, 4.6vw)/1.9 var(--textbook); }
 
 /* 範囲選び：100×100 の中でどれだけの広さかを塗りで示す */
 .tiles {
@@ -239,12 +241,23 @@ th:first-child, td:first-child { text-align: left; }
   .play { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: 4rem; align-items: start; }
 }
 
-/* 高さの低い画面でも、トップの2つのボタンをスクロールなしで見せる */
-@media (max-height: 32rem) {
+/* 高さの低い画面では、トップを文章まで1画面に収める。
+   さらに低い画面（横向きなど）でも、2つのボタンまではスクロールなしで見せる */
+@media (max-height: 46rem), (max-width: 43.99rem) and (max-height: 48rem) {
+  #top { padding: 1.5rem 0; }
+  .title { width: 14rem; }
+  .title span { font-size: 5.5rem; }
+  .lead { margin: .75rem 0 1rem; }
+  .creed { margin-top: 1.25rem; font-size: min(1rem, 4.6vw); line-height: 1.75; }
+}
+@media (max-height: 39rem) {
   #top { padding: 1rem 0; }
   .title { width: 11rem; }
   .title span { font-size: 4.25rem; }
-  .lead { margin: .5rem 0 1rem; }
+  .lead { margin: .5rem 0 .75rem; }
+  .modes { gap: .75rem; }
+  .modes a { padding-block: .75rem; }
+  .creed { margin-top: 1rem; font-size: min(.9375rem, 4.6vw); line-height: 1.7; }
 }
 @media (max-height: 32rem) and (orientation: landscape) {
   .modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
