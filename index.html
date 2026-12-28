@@ -54,11 +54,13 @@
       </div>
       <p id="feedback" class="feedback" role="status"></p>
     </form>
-    <figure id="board-figure">
-      <div id="board" class="board"><i></i></div>
-      <figcaption id="board-caption"></figcaption>
-    </figure>
-    <div id="marks" class="marks" aria-hidden="true"></div>
+    <div class="sheet">
+      <figure id="board-figure">
+        <div id="board" class="board"><i></i></div>
+        <figcaption id="board-caption"></figcaption>
+      </figure>
+      <div id="marks" class="marks" aria-hidden="true"></div>
+    </div>
   </section>
 
   <section id="result" class="screen narrow" hidden>
@@ -78,6 +80,21 @@
     </div>
   </section>
 </main>
+
+<div id="keypad" class="keypad" role="group" aria-label="数字キー" hidden>
+  <button type="button" data-key="1">1</button>
+  <button type="button" data-key="2">2</button>
+  <button type="button" data-key="3">3</button>
+  <button type="button" data-key="4">4</button>
+  <button type="button" data-key="5">5</button>
+  <button type="button" data-key="6">6</button>
+  <button type="button" data-key="7">7</button>
+  <button type="button" data-key="8">8</button>
+  <button type="button" data-key="9">9</button>
+  <button type="button" data-key="delete" class="word">消す</button>
+  <button type="button" data-key="0">0</button>
+  <button type="submit" id="keypad-submit" class="word"></button>
+</div>
 <noscript><p>このサイトを使うには JavaScript を有効にしてください。</p></noscript>
 </body>
 </html>

@@ -17,6 +17,10 @@
 
   function show(id, where = '') {
     for (const screen of screens) screen.hidden = screen.id !== id;
+    const isTyping = id === 'row' || id === 'play';
+    document.body.classList.toggle('typing', isTyping);
+    $('keypad').hidden = !isTyping;
+    if (isTyping) setKeypadTarget(id === 'row' ? rowInput : answerInput);
     $('bar').hidden = id === 'top';
     $('where').textContent = where;
     document.title = where ? `${where} | 百百` : '百百';
@@ -29,6 +33,52 @@
     if (className) node.className = className;
     return node;
   }
+
+  // ---- 画面内の数字キー ----
+  // タッチ端末では inputmode="none" で端末のキーボードを出さず、このキーだけで入力する。
+  // 外付けキーボードからの入力はそのまま使える。
+
+  const MAX_DIGITS = 5; // 100×100 = 10000
+  const touchQuery = window.matchMedia('(pointer: coarse)');
+  let keypadInput = answerInput;
+
+  function applyTouch() {
+    document.documentElement.classList.toggle('touch', touchQuery.matches);
+    const inputMode = touchQuery.matches ? 'none' : 'numeric';
+    answerInput.inputMode = inputMode;
+    rowInput.inputMode = inputMode;
+  }
+
+  function setKeypadTarget(input) {
+    keypadInput = input;
+    $('keypad-submit').setAttribute('form', input.form.id);
+    $('keypad-submit').textContent = input.form.querySelector('button').textContent;
+  }
+
+  function pressKey(key) {
+    const { selectionStart: start, selectionEnd: end, value } = keypadInput;
+    if (key === 'delete') {
+      keypadInput.setRangeText('', start === end ? Math.max(0, start - 1) : start, end, 'end');
+    } else if (value.length - (end - start) < MAX_DIGITS) {
+      keypadInput.setRangeText(key, start, end, 'end');
+    }
+  }
+
+  // 速く連打しても取りこぼさないよう、指が触れた時点で入力する
+  $('keypad').addEventListener('pointerdown', (event) => {
+    const { key } = event.target.dataset;
+    if (key && event.button === 0) pressKey(key);
+  });
+  // 指やマウスによらない操作（読み上げ機能、キーボード）は click だけが届く
+  $('keypad').addEventListener('click', (event) => {
+    const { key } = event.target.dataset;
+    if (key && event.detail === 0) pressKey(key);
+  });
+  // 入力欄からフォーカスを移さない
+  $('keypad').addEventListener('mousedown', (event) => event.preventDefault());
+
+  touchQuery.addEventListener('change', applyTouch);
+  applyTouch();
 
   // ---- 範囲選び ----
 
@@ -89,7 +139,9 @@
     $('marks').hidden = !isTest;
     $('feedback').textContent = '';
     if (isTest) {
-      $('marks').style.setProperty('--cols', size === 9 ? 9 : 10);
+      const columns = size === 9 ? 9 : 10;
+      $('marks').style.setProperty('--cols', columns);
+      $('marks').style.setProperty('--rows', size / columns);
       $('marks').replaceChildren(...session.questions.map(() => element('i')));
     } else {
       // 30以上はマスが細かすぎるので10マスごとに線を引く

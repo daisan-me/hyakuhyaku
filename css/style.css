@@ -184,6 +184,7 @@ button, .button {
 @keyframes pop { from { transform: translateX(-6px); } }
 
 #board-figure, .marks { width: min(100%, 24rem); }
+.keypad { display: none; }
 figcaption { margin-top: .5rem; font-size: .875rem; color: var(--muted); }
 
 /* 試験の答案：1マス1問 */
@@ -221,6 +222,73 @@ th:first-child, td:first-child { text-align: left; }
   .tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .screen { padding-top: 3rem; }
   .play { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: 4rem; align-items: start; }
+}
+
+/* タッチ端末：文字キーボードの代わりに画面内の数字キーで入力する。
+   入力中の画面はスクロールさせず、余った高さに方眼や答案を収める。 */
+.touch .typing {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.touch .typing #bar { width: 100%; }
+.touch .typing main { flex: 1; width: 100%; min-height: 0; overflow: auto; }
+.touch .typing .screen { padding: 1rem 0 0; }
+.touch .field button { display: none; }
+
+.touch .play { display: flex; flex-direction: column; gap: 0; height: 100%; }
+.touch .play .entry { gap: .25rem; }
+.touch .play .feedback { min-height: 3.2em; margin-top: .25rem; font-size: 1rem; }
+.touch .question { font-size: clamp(2.5rem, 14vw, 4.5rem); }
+.touch input { height: 3.5rem; }
+
+.touch .sheet { flex: 1; min-height: 0; container: sheet / size; }
+.touch #board-figure { display: flex; align-items: end; gap: .75rem; width: auto; }
+.touch .sheet .board { flex: none; width: min(60cqw, 100cqh, 24rem); }
+.touch .marks {
+  --sheet: min(100cqw, 24rem, 100cqh * var(--cols) / var(--rows));
+  width: var(--sheet);
+}
+.touch .marks i { font-size: calc(var(--sheet) / var(--cols) * .6); }
+/* マスが読めないほど小さくなる高さでは出さない */
+@container sheet (max-height: 5rem) {
+  .touch #board-figure, .touch .marks { display: none; }
+}
+
+.touch .typing .keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .375rem;
+  width: min(100%, 30rem);
+  margin: 0 auto;
+  padding: .5rem .5rem max(.5rem, env(safe-area-inset-bottom));
+}
+.keypad button {
+  height: clamp(2.75rem, 8vh, 4.25rem);
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--edge);
+  background: transparent;
+  color: var(--ink);
+  font: 700 1.75rem/1 var(--textbook);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.keypad button:active { background: var(--fill); }
+.keypad .word { font: 700 1rem/1 var(--body); }
+.keypad [type="submit"] { background: var(--ink); color: var(--paper); }
+.keypad [type="submit"]:active { background: var(--muted); }
+
+@media (orientation: landscape) and (max-height: 32rem) {
+  .touch .typing { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(16rem, 40%); }
+  .touch .typing #bar { grid-column: 1 / -1; padding-block: 0; }
+  .touch .typing .screen { padding-top: .5rem; }
+  .touch .typing .keypad { align-content: center; }
+  .touch .question { font-size: 2.5rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
