@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import '../js/quiz.js';
 
 const {
-  SIZES, SECRETS, labelOf, parseAnswer, nextQuestion, sampleQuestions, randomQuestion, grade, parseRoute,
+  SIZES, SECRETS, labelOf, parseAnswer, nextQuestion, testRange, sampleQuestions, randomQuestion,
+  grade, parseRoute,
 } = globalThis.Hyakuhyaku;
 
 test('範囲は九九、2020〜9090、百百の10種類', () => {
@@ -29,14 +30,25 @@ test('1×100 の次は 2×1', () => {
   assert.deepEqual(nextQuestion(100, { a: 1, b: 100 }), { a: 2, b: 1 });
 });
 
-test('試験は範囲内から重複なしで size 問', () => {
-  for (const size of SIZES) {
-    const questions = sampleQuestions(size);
-    assert.equal(questions.length, size);
-    assert.equal(new Set(questions.map(({ a, b }) => `${a}x${b}`)).size, size);
-    for (const { a, b } of questions) {
-      assert.ok(a >= 1 && a <= size && b >= 1 && b <= size);
+test('試験の範囲は九九が 1〜9、2020 が 11〜20、…、百百が 91〜100', () => {
+  assert.deepEqual(SIZES.map(testRange), [
+    { min: 1, max: 9 }, { min: 11, max: 20 }, { min: 21, max: 30 }, { min: 31, max: 40 },
+    { min: 41, max: 50 }, { min: 51, max: 60 }, { min: 61, max: 70 }, { min: 71, max: 80 },
+    { min: 81, max: 90 }, { min: 91, max: 100 },
+  ]);
+});
+
+test('試験は範囲の両端を含めて、重複なしで10問', () => {
+  for (const { min, max } of SIZES.map(testRange)) {
+    const seen = new Set();
+    for (let i = 0; i < 500; i += 1) {
+      const questions = sampleQuestions({ min, max });
+      assert.equal(questions.length, 10);
+      assert.equal(new Set(questions.map(({ a, b }) => `${a}x${b}`)).size, 10);
+      for (const { a, b } of questions) seen.add(a).add(b);
     }
+    assert.equal(Math.min(...seen), min);
+    assert.equal(Math.max(...seen), max);
   }
 });
 

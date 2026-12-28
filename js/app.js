@@ -3,7 +3,8 @@
   'use strict';
 
   const {
-    SIZES, SECRETS, labelOf, parseAnswer, nextQuestion, sampleQuestions, randomQuestion, grade, parseRoute,
+    SIZES, SECRETS, TEST_COUNT, labelOf, parseAnswer, nextQuestion, testRange, sampleQuestions,
+    randomQuestion, grade, parseRoute,
   } = globalThis.Hyakuhyaku;
 
   const MODE_NAMES = { practice: '練習', test: '試験' };
@@ -84,18 +85,23 @@
   // ---- 範囲選び ----
 
   function showRange(mode) {
-    show('range', MODE_NAMES[mode]);
+    const isTest = mode === 'test';
+    show('range', isTest ? `試験（全${TEST_COUNT}問）` : MODE_NAMES[mode]);
     $('range-title').textContent = `${MODE_NAMES[mode]}する範囲を選んでください`;
     $('tiles').replaceChildren(...SIZES.map((size) => {
       const link = element('a');
       link.href = `#/${mode}/${size}`;
       const board = element('div', undefined, 'board');
       board.append(element('i'));
-      board.style.setProperty('--w', size / 100);
-      board.style.setProperty('--h', size / 100);
+      const { min, max } = isTest ? testRange(size) : { min: 1, max: size };
+      const width = (max - min + 1) / 100;
+      board.style.setProperty('--w', width);
+      board.style.setProperty('--h', width);
+      board.style.setProperty('--offset', `${min - 1}%`);
       const text = element('div');
-      text.append(element('b', labelOf(size)), element('small', `${size}×${size}まで`));
-      if (mode === 'test') text.append(element('small', `${size}問`));
+      text.append(element('b', labelOf(size)));
+      if (isTest) text.append(element('small', `${min}×${min}〜`), element('small', `${max}×${max}`));
+      else text.append(element('small', `${max}×${max}まで`));
       link.append(board, text);
       return link;
     }));
@@ -130,7 +136,7 @@
 
   function startPlay({ mode, size, row, side }) {
     const isTest = mode === 'test';
-    if (isTest) session = { mode, size, questions: sampleQuestions(size), answers: [] };
+    if (isTest) session = { mode, size, questions: sampleQuestions(testRange(size)), answers: [] };
     else if (mode === 'secret') session = { mode, side, question: randomQuestion(SECRETS[side]) };
     else session = { mode, size, row, question: { a: row, b: 1 } };
 
@@ -139,9 +145,6 @@
     $('marks').hidden = !isTest;
     $('feedback').textContent = '';
     if (isTest) {
-      const columns = size === 9 ? 9 : 10;
-      $('marks').style.setProperty('--cols', columns);
-      $('marks').style.setProperty('--rows', size / columns);
       $('marks').replaceChildren(...session.questions.map(() => element('i')));
     } else if (mode === 'practice') {
       // 30以上はマスが細かすぎるので10マスごとに線を引く
@@ -163,7 +166,7 @@
     $('question').textContent = `${a} × ${b}`;
     if (session.mode === 'test') {
       const index = session.answers.length;
-      $('progress').textContent = `${index + 1}問目 / 全${session.size}問`;
+      $('progress').textContent = `${index + 1}問目 / 全${TEST_COUNT}問`;
       $('marks').children[index].className = 'now';
     } else if (session.mode === 'secret') {
       const { min, max } = SECRETS[session.side];
@@ -224,7 +227,7 @@
     showFeedback(isCorrect, isCorrect
       ? `${a} × ${b} = ${given}`
       : `${a} × ${b} = ${a * b}（あなたの答え ${given}）`);
-    if (session.answers.length < session.size) showQuestion();
+    if (session.answers.length < TEST_COUNT) showQuestion();
     else showTestResult();
   }
 
@@ -268,13 +271,13 @@
     const misses = questions
       .map(({ a, b }, i) => [`${a} × ${b}`, a * b, answers[i]])
       .filter(([, expected, given]) => expected !== given);
-    const correct = size - misses.length;
-    const { percent, passed } = grade(correct, size);
+    const correct = TEST_COUNT - misses.length;
+    const { percent, passed } = grade(correct, TEST_COUNT);
     showResult({
       title: passed ? '合格' : '不合格',
       score: `${percent}%`,
       passed,
-      detail: `${size}問中${correct}問正解。${passed ? '' : '100%で合格です。'}`,
+      detail: `${TEST_COUNT}問中${correct}問正解。${passed ? '' : '100%で合格です。'}`,
       other: { text: `${labelOf(size)}を練習する`, href: `#/practice/${size}` },
       misses,
     });

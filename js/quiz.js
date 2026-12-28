@@ -5,6 +5,8 @@
 
   const SIZES = [9, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 
+  const TEST_COUNT = 10; // 試験の問題数
+
   // 隠し要素：タイトルの左右の「百」を押したときの出題範囲
   const SECRETS = {
     left: { min: 11, max: 25 },
@@ -30,11 +32,17 @@
     return null;
   }
 
-  // 1×1〜size×size から、重複なしで size 問を選ぶ。
-  function sampleQuestions(size, random = Math.random) {
+  // 試験の範囲。九九は 1〜9、2020 は 11〜20、…、百百は 91〜100。
+  function testRange(size) {
+    return { min: size === 9 ? 1 : size - 9, max: size };
+  }
+
+  // a と b がどちらも min〜max の問題から、重複なしで TEST_COUNT 問を選ぶ。
+  function sampleQuestions({ min, max }, random = Math.random) {
+    const width = max - min + 1;
     const picked = new Set();
-    while (picked.size < size) picked.add(Math.floor(random() * size * size));
-    return Array.from(picked, (n) => ({ a: Math.floor(n / size) + 1, b: (n % size) + 1 }));
+    while (picked.size < TEST_COUNT) picked.add(Math.floor(random() * width * width));
+    return Array.from(picked, (n) => ({ a: min + Math.floor(n / width), b: min + (n % width) }));
   }
 
   // a と b をそれぞれ min〜max から選ぶ。
@@ -75,6 +83,7 @@
   }
 
   globalThis.Hyakuhyaku = {
-    SIZES, SECRETS, labelOf, parseAnswer, nextQuestion, sampleQuestions, randomQuestion, grade, parseRoute,
+    SIZES, SECRETS, TEST_COUNT, labelOf, parseAnswer, nextQuestion, testRange, sampleQuestions,
+    randomQuestion, grade, parseRoute,
   };
 })();
