@@ -30,25 +30,38 @@ test('1×100 の次は 2×1', () => {
   assert.deepEqual(nextQuestion(100, { a: 1, b: 100 }), { a: 2, b: 1 });
 });
 
-test('試験の範囲は九九が 1〜9、2020 が 11〜20、…、百百が 91〜100', () => {
-  assert.deepEqual(SIZES.map(testRange), [
-    { min: 1, max: 9 }, { min: 11, max: 20 }, { min: 21, max: 30 }, { min: 31, max: 40 },
-    { min: 41, max: 50 }, { min: 51, max: 60 }, { min: 61, max: 70 }, { min: 71, max: 80 },
-    { min: 81, max: 90 }, { min: 91, max: 100 },
+test('試験は1つ目が 2〜範囲の上限、2つ目が範囲の最後の10段。九九だけは 1〜9 どうし', () => {
+  const nine = { min: 1, max: 9 };
+  assert.deepEqual(testRange(9), { a: nine, b: nine });
+  assert.deepEqual(testRange(20), { a: { min: 2, max: 20 }, b: { min: 11, max: 20 } });
+  assert.deepEqual(testRange(30), { a: { min: 2, max: 30 }, b: { min: 21, max: 30 } });
+  assert.deepEqual(testRange(100), { a: { min: 2, max: 100 }, b: { min: 91, max: 100 } });
+  assert.deepEqual(SIZES.slice(1).map((size) => testRange(size).a), [
+    20, 30, 40, 50, 60, 70, 80, 90, 100,
+  ].map((max) => ({ min: 2, max })));
+  assert.deepEqual(SIZES.slice(1).map((size) => testRange(size).b), [
+    { min: 11, max: 20 }, { min: 21, max: 30 }, { min: 31, max: 40 }, { min: 41, max: 50 },
+    { min: 51, max: 60 }, { min: 61, max: 70 }, { min: 71, max: 80 }, { min: 81, max: 90 },
+    { min: 91, max: 100 },
   ]);
 });
 
 test('試験は範囲の両端を含めて、重複なしで10問', () => {
-  for (const { min, max } of SIZES.map(testRange)) {
-    const seen = new Set();
-    for (let i = 0; i < 500; i += 1) {
-      const questions = sampleQuestions({ min, max });
+  for (const range of SIZES.map(testRange)) {
+    const seen = { a: new Set(), b: new Set() };
+    for (let i = 0; i < 2000; i += 1) {
+      const questions = sampleQuestions(range);
       assert.equal(questions.length, 10);
       assert.equal(new Set(questions.map(({ a, b }) => `${a}x${b}`)).size, 10);
-      for (const { a, b } of questions) seen.add(a).add(b);
+      for (const { a, b } of questions) {
+        seen.a.add(a);
+        seen.b.add(b);
+      }
     }
-    assert.equal(Math.min(...seen), min);
-    assert.equal(Math.max(...seen), max);
+    for (const key of ['a', 'b']) {
+      assert.equal(Math.min(...seen[key]), range[key].min);
+      assert.equal(Math.max(...seen[key]), range[key].max);
+    }
   }
 });
 

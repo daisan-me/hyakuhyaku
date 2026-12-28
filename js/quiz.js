@@ -32,17 +32,21 @@
     return null;
   }
 
-  // 試験の範囲。九九は 1〜9、2020 は 11〜20、…、百百は 91〜100。
+  // 試験の範囲。a が1つ目の数、b が2つ目の数。
+  // 2020 は 2〜20 × 11〜20、3030 は 2〜30 × 21〜30、…、百百は 2〜100 × 91〜100。
+  // 九九だけは、九九になるように a も b も 1〜9。
   function testRange(size) {
-    return { min: size === 9 ? 1 : size - 9, max: size };
+    if (size === 9) return { a: { min: 1, max: 9 }, b: { min: 1, max: 9 } };
+    return { a: { min: 2, max: size }, b: { min: size - 9, max: size } };
   }
 
-  // a と b がどちらも min〜max の問題から、重複なしで TEST_COUNT 問を選ぶ。
-  function sampleQuestions({ min, max }, random = Math.random) {
-    const width = max - min + 1;
+  // 範囲の中から、重複なしで TEST_COUNT 問を選ぶ。
+  function sampleQuestions({ a, b }, random = Math.random) {
+    const rows = a.max - a.min + 1;
+    const columns = b.max - b.min + 1;
     const picked = new Set();
-    while (picked.size < TEST_COUNT) picked.add(Math.floor(random() * width * width));
-    return Array.from(picked, (n) => ({ a: min + Math.floor(n / width), b: min + (n % width) }));
+    while (picked.size < TEST_COUNT) picked.add(Math.floor(random() * rows * columns));
+    return Array.from(picked, (n) => ({ a: a.min + Math.floor(n / columns), b: b.min + (n % columns) }));
   }
 
   // a と b をそれぞれ min〜max から選ぶ。

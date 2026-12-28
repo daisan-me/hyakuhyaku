@@ -118,6 +118,7 @@ main { max-width: 60rem; margin: 0 auto; padding: 0 1rem; }
 }
 .tiles b { display: block; margin-top: .4rem; font: 700 1.5rem/1.3 var(--textbook); }
 .tiles small { display: inline-block; font-size: .8125rem; color: var(--muted); }
+.tiles small + small { margin-left: .3em; }
 
 @media (hover: hover) {
   .modes a:hover, .tiles a:hover, #bar a:hover { border-color: var(--ink); }
@@ -145,7 +146,7 @@ main { max-width: 60rem; margin: 0 auto; padding: 0 1rem; }
   position: absolute;
   inset: 0;
   background: var(--fill);
-  transform: translate(var(--offset, 0), var(--offset, 0)) scale(var(--w, 0), var(--h, 0));
+  transform: translate(var(--x, 0), var(--y, 0)) scale(var(--w, 0), var(--h, 0));
   transform-origin: 0 0;
 }
 
@@ -325,11 +326,11 @@ th:first-child, td:first-child { text-align: left; }
   .tiles a { display: flex; align-items: center; gap: .5rem; padding: .25rem .375rem; container-type: size; }
   .tiles .board { flex: none; width: min(100cqh, max(30cqw, 100cqw - 6rem)); }
   .tiles b { margin-top: 0; line-height: 1.2; }
-  .tiles small { display: block; font-size: min(.8125rem, 3.5vw); line-height: 1.4; white-space: nowrap; }
+  .tiles small, .tiles small + small { display: block; margin-left: 0; font-size: min(.8125rem, 3.5vw); line-height: 1.4; white-space: nowrap; }
 }
 @media (max-height: 30rem) and (orientation: portrait) {
   .tiles b { font-size: 1.125rem; }
-  .tiles small { font-size: .6875rem; line-height: 1.25; }
+  .tiles small, .tiles small + small { font-size: .6875rem; line-height: 1.25; }
 }
 @media (max-height: 32rem) and (orientation: landscape) {
   #range { padding: .5rem 0; }

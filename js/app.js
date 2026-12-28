@@ -93,15 +93,17 @@
       link.href = `#/${mode}/${size}`;
       const board = element('div', undefined, 'board');
       board.append(element('i'));
-      const { min, max } = isTest ? testRange(size) : { min: 1, max: size };
-      const width = (max - min + 1) / 100;
-      board.style.setProperty('--w', width);
-      board.style.setProperty('--h', width);
-      board.style.setProperty('--offset', `${min - 1}%`);
+      // 方眼は縦が1つ目の数、横が2つ目の数
+      const whole = { min: 1, max: size };
+      const { a, b } = isTest ? testRange(size) : { a: whole, b: whole };
+      board.style.setProperty('--w', (b.max - b.min + 1) / 100);
+      board.style.setProperty('--h', (a.max - a.min + 1) / 100);
+      board.style.setProperty('--x', `${b.min - 1}%`);
+      board.style.setProperty('--y', `${a.min - 1}%`);
       const text = element('div');
       text.append(element('b', labelOf(size)));
-      if (isTest) text.append(element('small', `${min}×${min}〜`), element('small', `${max}×${max}`));
-      else text.append(element('small', `${max}×${max}まで`));
+      if (isTest) text.append(element('small', `${a.min}〜${a.max} ×`), element('small', `${b.min}〜${b.max}`));
+      else text.append(element('small', `${size}×${size}まで`));
       link.append(board, text);
       return link;
     }));
