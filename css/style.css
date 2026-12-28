@@ -84,7 +84,7 @@ main { max-width: 60rem; margin: 0 auto; padding: 0 1rem; }
 }
 .title span + span { border-left: 0; }
 .title span { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-.lead { margin: 1.25rem 0 2rem; }
+.lead { margin: 1.25rem 0 2rem; font-family: var(--textbook); }
 
 .modes { display: grid; gap: 1rem; }
 .modes a {
